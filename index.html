@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>Emprisencia</title>
+<meta name="description" content="Emprisencia is an independent electronic music artist. Discover music, releases and social media.">
+<meta name="robots" content="index, follow">
+<link rel="canonical" href="https://emprisencia.github.io/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Emprisencia">
+<meta property="og:title" content="Emprisencia">
+<meta property="og:description" content="Emprisencia is an independent electronic music artist. Discover music, releases and social media.">
+<meta property="og:url" content="https://emprisencia.github.io/">
+<meta property="og:image" content="https://emprisencia.github.io/social-preview.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Emprisencia logo">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Emprisencia">
+<meta name="twitter:description" content="Emprisencia is an independent electronic music artist. Discover music, releases and social media.">
+<meta name="twitter:image" content="https://emprisencia.github.io/social-preview.png">
+<meta name="twitter:image:alt" content="Emprisencia logo">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "MusicGroup",
+  "@id": "https://emprisencia.github.io/#artist",
+  "name": "Emprisencia",
+  "url": "https://emprisencia.github.io/",
+  "sameAs": [
+    "https://instagram.com/hellofromthepvst",
+    "https://open.spotify.com/artist/6RWjdYtVeWf1QZvihVuCJe",
+    "https://soundcloud.com/emprisencia",
+    "https://emprisencia.bandcamp.com/"
+  ]
+}
+</script>
+<link rel="icon" type="image/png" sizes="192x192" href="favicon.png">
+<link rel="icon" href="favicon.ico" sizes="any">
+<style>
+*{box-sizing:border-box}
+html{background:#000;color:#fff;font-family:Arial,Helvetica,sans-serif}
+body{margin:0;min-height:100vh;min-height:100svh}
+#ascii{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:0}
+main{position:relative;z-index:1;width:min(100%,1000px);margin:auto;text-align:center;padding:clamp(35px,8vh,85px) 24px 48px;pointer-events:none}
+a{color:inherit;text-decoration:none;pointer-events:auto}
+.logo{display:block;width:min(100%,720px);margin:auto;line-height:0}
+.logo img{display:block;width:100%;height:auto}
+nav{display:flex;flex-direction:column;align-items:center;gap:clamp(18px,4vh,38px);margin:clamp(24px,5vh,54px) auto 0;width:max-content;max-width:100%}
+nav a{font-size:clamp(20px,2.2vw,27px);font-weight:400;line-height:1.3;display:block;padding:5px 12px;transition:opacity .18s ease}
+a:hover{opacity:.6}a:focus-visible{outline:1px solid #fff;outline-offset:5px}
+@media(max-width:480px){main{padding-top:56px}nav{margin-top:40px;gap:25px}}
+@media(prefers-reduced-motion:reduce){#ascii{display:none}a{transition:none}}
+</style>
+</head>
+<body>
+<canvas id="ascii" aria-hidden="true"></canvas>
+<main>
+<a class="logo" href="https://emprisencia.com" aria-label="Emprisencia official website"><img width="3000" height="766" src="emprisencia-logo.gif" alt="Emprisencia"></a>
+<nav aria-label="Find Emprisencia">
+<a href="https://instagram.com/hellofromthepvst">Instagram</a>
+<a href="https://open.spotify.com/artist/6RWjdYtVeWf1QZvihVuCJe">Spotify</a>
+<a href="https://soundcloud.com/emprisencia">SoundCloud</a>
+<a href="https://emprisencia.bandcamp.com/">Bandcamp</a>
+</nav>
+</main>
+<script>
+(()=>{
+ const canvas=document.querySelector('#ascii');
+ const ctx=canvas.getContext('2d'); if(!ctx)return;
+ const reduce=matchMedia('(prefers-reduced-motion: reduce)');
+ const stepX=9,stepY=15, radius=105;
+ const groups=['. : . : ,','/ \\ | : + -','+ = * / \\ W R','% # $ @ W M'];
+ const cells=new Map();let w=0,h=0,dpr=1,blocked=[],last=null,raf=0;
+ const pick=group=>{const s=groups[group].replaceAll(' ','');return s[Math.floor(Math.random()*s.length)]};
+ function bounds(){blocked=[document.querySelector('.logo'),document.querySelector('nav')].map(el=>{const r=el.getBoundingClientRect();return {l:r.left-26,r:r.right+26,t:r.top-16,b:r.bottom+16}})}
+ function resize(){w=innerWidth;h=innerHeight;dpr=Math.min(devicePixelRatio||1,2);canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);ctx.setTransform(dpr,0,0,dpr,0,0);ctx.font='13px "Courier New", monospace';ctx.textAlign='center';ctx.textBaseline='middle';cells.clear();last=null;bounds()}
+ function clearZone(x,y){return blocked.some(b=>x>=b.l&&x<=b.r&&y>=b.t&&y<=b.b)}
+ function stamp(x,y,t){
+  const col=Math.round(x/stepX),row=Math.round(y/stepY);
+  for(let j=row-8;j<=row+8;j++)for(let i=col-12;i<=col+12;i++){
+   const px=i*stepX,py=j*stepY;
+   if(px<0||py<0||px>w||py>h||clearZone(px,py))continue;
+   const dist=Math.hypot((px-x)*1.02,(py-y)*.96)/radius;
+   if(dist>1)continue;
+   const strength=(1-dist)**1.2;
+   if(Math.random()>.085+.79*strength)continue;
+   const key=i+','+j;const prev=cells.get(key);
+   const level=Math.min(3,Math.floor(strength*3.6));
+   const alpha=.18+strength*.72;
+   if(prev&&t-prev.start<90&&prev.alpha>=alpha)continue;
+   cells.set(key,{x:px,y:py,start:t,life:650+Math.random()*750,alpha,level,char:pick(level),next:t+65+Math.random()*150});
+  }
+  if(cells.size>5000){const it=cells.keys();while(cells.size>4500)cells.delete(it.next().value)}
+ }
+ function draw(t){
+  raf=0;ctx.clearRect(0,0,w,h);
+  for(const [key,p] of cells){
+   const age=t-p.start; if(age>=p.life||clearZone(p.x,p.y)){cells.delete(key);continue}
+   const fade=Math.pow(1-age/p.life,1.3);
+   if(t>p.next){p.char=pick(Math.max(0,p.level-(age>p.life*.55?1:0)));p.next=t+100+Math.random()*150}
+   ctx.fillStyle='rgba(255,255,255,'+(p.alpha*fade).toFixed(3)+')';ctx.fillText(p.char,p.x,p.y);
+  }
+  if(cells.size)raf=requestAnimationFrame(draw);
+ }
+ function move(e){
+  if(reduce.matches)return;
+  if(e.pointerType==='touch'&&!e.buttons)return;
+  const t=performance.now(),x=e.clientX,y=e.clientY;
+  if(last){const dx=x-last.x,dy=y-last.y,d=Math.hypot(dx,dy);if(d<5)return;
+   const n=Math.min(24,Math.max(1,Math.ceil(d/20)));for(let k=1;k<=n;k++)stamp(last.x+dx*k/n,last.y+dy*k/n,t);
+  }else stamp(x,y,t);
+  last={x,y};if(!raf)raf=requestAnimationFrame(draw);
+ }
+ window.addEventListener('pointermove',move,{passive:true});
+ window.addEventListener('pointerdown',move,{passive:true});
+ window.addEventListener('pointerout',e=>{if(!e.relatedTarget)last=null});
+ window.addEventListener('pointerup',e=>{if(e.pointerType==='touch')last=null});
+ window.addEventListener('resize',resize);window.addEventListener('scroll',bounds,{passive:true});
+ reduce.addEventListener('change',()=>{cells.clear();last=null;ctx.clearRect(0,0,w,h)});
+ resize();
+})();
+</script>
+</body>
+</html>
